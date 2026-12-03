@@ -1,10 +1,12 @@
 {
   "domain": "divoom_gallery",
   "name": "Divoom Gallery",
-  "codeowners": [],
+  "codeowners": ["@notf0und"],
   "config_flow": true,
-  "documentation": "",
+  "dependencies": ["esphome"],
+  "documentation": "https://github.com/notf0und/divoom_gallery",
+  "issue_tracker": "https://github.com/notf0und/divoom_gallery/issues",
   "iot_class": "cloud_polling",
-  "requirements": ["pycryptodome>=3.0.0"],
-  "version": "1.0.0"
+  "requirements": [],
+  "version": "2.0.0"
 }

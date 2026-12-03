@@ -2,22 +2,5 @@ sync_hot:
   name: Sync Hot animations
   description: >-
     Download today's Divoom "Hot" animations and update the device's Hot set
-    (shown in its clock loop when "Hot" is enabled). Runs daily at the start time.
-push_next_gif:
-  name: Show next gallery animation
-  description: Show the next gallery animation on the device now (replaces the current screen).
-fetch_new_batch:
-  name: Fetch new gallery batch
-  description: Fetch a fresh batch of gallery items from the Divoom server.
-push_gif_by_id:
-  name: Push gallery item by id
-  description: Not supported.
-  fields:
-    gallery_id:
-      name: Gallery id
-      required: true
-      selector:
-        number:
-          min: 0
-          max: 999999999
-          mode: box
+    (shown in its clock loop when "Hot" is enabled). Also runs daily at the
+    configured time. Returns the result (status, device versions, counts).

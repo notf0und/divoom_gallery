@@ -36,8 +36,6 @@ import struct
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
-from .gif_encoder import build_message
-
 _LOGGER = logging.getLogger(__name__)
 
 CMD_HOT_LIST = 0x9B
@@ -50,6 +48,15 @@ CMD_REQUEST_FILE = 0xF7
 BLOCK = 256
 BLOCK_DELAY = 0.025  # app: 20 ms; a little slack keeps retransmits low
 REPLY_TIMEOUT = 20.0  # silence from the device = finished (or gone)
+
+
+def build_message(cmd: int, args: bytes) -> bytes:
+    """Frame a command: 01 [len u16] [cmd] [args] [sum u16] 02, len = len(args) + 3.
+
+    No 0x01/0x02/0x03 escaping: the Ditoo does not use it.
+    """
+    body = struct.pack("<H", len(args) + 3) + bytes([cmd]) + bytes(args)
+    return b"\x01" + body + struct.pack("<H", sum(body) & 0xFFFF) + b"\x02"
 
 
 @dataclass
@@ -70,9 +77,9 @@ def fetch_hot_files(client, cache_dir: str, device_type: int = 1) -> dict[tuple[
     Returns {(vendor, version): path}. Files no longer listed are removed.
     """
     os.makedirs(cache_dir, exist_ok=True)
-    resp = client._post(
+    resp = client.post(
         "/Hot/GetHotFiles32",
-        client._auth_payload({"DeviceType": device_type, "IsTest": False, "Type": 0}),
+        client.auth_payload({"DeviceType": device_type, "IsTest": False, "Type": 0}),
     )
     if resp.get("ReturnCode") not in (0, None) or "VendorList" not in resp:
         raise RuntimeError(f"Hot list request failed: {resp.get('ReturnMessage') or resp}")

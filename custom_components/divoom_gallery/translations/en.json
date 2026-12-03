@@ -2,36 +2,25 @@
   "config": {
     "step": {
       "user": {
-        "title": "Divoom Gallery — Account",
-        "description": "Enter your Divoom app account credentials. These are used to access the Divoom gallery server. Credentials are validated before the integration is created.",
+        "title": "Divoom account",
+        "description": "Your Divoom app account. It is used to download the daily Hot animations. The password is stored as the MD5 hash the Divoom API expects.",
         "data": {
-          "email": "Email address",
+          "email": "Email",
           "password": "Password"
         }
       },
-      "device": {
-        "title": "Divoom Gallery — Device",
-        "description": "Select the type of Divoom device and enter your ESPHome device name.",
+      "settings": {
+        "title": "Bridge and schedule",
+        "description": "The ESPHome device that bridges Bluetooth to the Divoom (it must expose the divoom_send_raw action and fire esphome.divoom_rx events), and the time of the daily Hot update.",
         "data": {
-          "device_type": "Device type",
-          "esphome_device": "ESPHome device name"
-        }
-      },
-      "schedule": {
-        "title": "Divoom Gallery — Schedule",
-        "description": "Choose which gallery category to fetch from, how many GIFs to display per day, and what time the daily cycle starts.",
-        "data": {
-          "category": "Gallery category",
-          "gifs_per_day": "GIFs per day (1–96)",
-          "start_time": "Daily start time"
+          "esphome_device": "ESPHome bridge device",
+          "start_time": "Daily Hot update time"
         }
       }
     },
     "error": {
-      "invalid_credentials": "Login failed — check your email and password.",
-      "apixoo_missing": "The 'apixoo' Python package is not installed. Add 'apixoo' to your HA requirements.",
-      "no_esphome_device": "No ESPHome device found with the divoom_send_raw service. Make sure your ESPHome device is online and has the service registered.",
-      "unknown": "Unexpected error — check the HA logs."
+      "invalid_credentials": "Login failed: check your email and password.",
+      "no_esphome_device": "No ESPHome device exposes the divoom_send_raw action. Make sure the bridge is online and added to Home Assistant."
     },
     "abort": {
       "already_configured": "This Divoom account is already configured."
@@ -40,46 +29,18 @@
   "options": {
     "step": {
       "init": {
-        "title": "Divoom Gallery — Options",
-        "description": "Adjust the gallery category, push schedule, and device settings.",
+        "title": "Divoom Gallery",
         "data": {
-          "device_type": "Device type",
-          "category": "Gallery category",
-          "gifs_per_day": "GIFs per day (1–96)",
-          "start_time": "Daily start time",
-          "esphome_device": "ESPHome device name"
+          "esphome_device": "ESPHome bridge device",
+          "start_time": "Daily Hot update time"
         }
       }
     }
   },
-  "selector": {
-    "device_type": {
-      "options": {
-        "pixoo": "Pixoo (16×16)",
-        "ditoo": "Ditoo (16×16)",
-        "tivoo": "Tivoo (16×16)",
-        "timoo": "Timoo (16×16)",
-        "timebox_mini": "Timebox Mini (16×16)",
-        "pixoo32": "Pixoo32 (32×32)",
-        "pixoo64": "Pixoo64 (64×64)"
-      }
-    },
-    "category": {
-      "options": {
-        "recommend": "Recommended",
-        "top": "Top / Most Liked",
-        "new": "Newest Uploads",
-        "character": "Character",
-        "emoji": "Emoji",
-        "daily": "Daily Life",
-        "nature": "Nature",
-        "pattern": "Pattern",
-        "creative": "Creative",
-        "festival": "Festival",
-        "animal": "Animal",
-        "food": "Food",
-        "person": "Person"
-      }
+  "services": {
+    "sync_hot": {
+      "name": "Sync Hot animations",
+      "description": "Download today's Divoom Hot animations and update the device's Hot set (shown in its clock loop when Hot is enabled). Also runs daily at the configured time."
     }
   }
 }
