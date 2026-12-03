@@ -1,0 +1,10 @@
+{
+  "domain": "divoom_gallery",
+  "name": "Divoom Gallery",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "",
+  "iot_class": "cloud_polling",
+  "requirements": ["pycryptodome>=3.0.0"],
+  "version": "1.0.0"
+}

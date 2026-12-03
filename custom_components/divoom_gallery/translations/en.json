@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Divoom Gallery — Account",
+        "description": "Enter your Divoom app account credentials. These are used to access the Divoom gallery server. Credentials are validated before the integration is created.",
+        "data": {
+          "email": "Email address",
+          "password": "Password"
+        }
+      },
+      "device": {
+        "title": "Divoom Gallery — Device",
+        "description": "Select the type of Divoom device and enter your ESPHome device name.",
+        "data": {
+          "device_type": "Device type",
+          "esphome_device": "ESPHome device name"
+        }
+      },
+      "schedule": {
+        "title": "Divoom Gallery — Schedule",
+        "description": "Choose which gallery category to fetch from, how many GIFs to display per day, and what time the daily cycle starts.",
+        "data": {
+          "category": "Gallery category",
+          "gifs_per_day": "GIFs per day (1–96)",
+          "start_time": "Daily start time"
+        }
+      }
+    },
+    "error": {
+      "invalid_credentials": "Login failed — check your email and password.",
+      "apixoo_missing": "The 'apixoo' Python package is not installed. Add 'apixoo' to your HA requirements.",
+      "no_esphome_device": "No ESPHome device found with the divoom_send_raw service. Make sure your ESPHome device is online and has the service registered.",
+      "unknown": "Unexpected error — check the HA logs."
+    },
+    "abort": {
+      "already_configured": "This Divoom account is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Divoom Gallery — Options",
+        "description": "Adjust the gallery category, push schedule, and device settings.",
+        "data": {
+          "device_type": "Device type",
+          "category": "Gallery category",
+          "gifs_per_day": "GIFs per day (1–96)",
+          "start_time": "Daily start time",
+          "esphome_device": "ESPHome device name"
+        }
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "pixoo": "Pixoo (16×16)",
+        "ditoo": "Ditoo (16×16)",
+        "tivoo": "Tivoo (16×16)",
+        "timoo": "Timoo (16×16)",
+        "timebox_mini": "Timebox Mini (16×16)",
+        "pixoo32": "Pixoo32 (32×32)",
+        "pixoo64": "Pixoo64 (64×64)"
+      }
+    },
+    "category": {
+      "options": {
+        "recommend": "Recommended",
+        "top": "Top / Most Liked",
+        "new": "Newest Uploads",
+        "character": "Character",
+        "emoji": "Emoji",
+        "daily": "Daily Life",
+        "nature": "Nature",
+        "pattern": "Pattern",
+        "creative": "Creative",
+        "festival": "Festival",
+        "animal": "Animal",
+        "food": "Food",
+        "person": "Person"
+      }
+    }
+  }
+}
