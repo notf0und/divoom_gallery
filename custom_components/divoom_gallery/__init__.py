@@ -1,6 +1,8 @@
 """Divoom Gallery: keeps a Divoom device's Hot animations up to date, daily."""
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 
@@ -17,10 +19,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     async def handle_sync_hot(call: ServiceCall) -> ServiceResponse:
-        return await coordinator.async_sync_hot()
+        return await coordinator.async_sync_hot(call.data.get("block_delay_ms"))
 
     hass.services.async_register(
-        DOMAIN, "sync_hot", handle_sync_hot, supports_response=SupportsResponse.OPTIONAL
+        DOMAIN,
+        "sync_hot",
+        handle_sync_hot,
+        schema=vol.Schema({vol.Optional("block_delay_ms"): vol.All(vol.Coerce(int), vol.Range(min=5, max=500))}),
+        supports_response=SupportsResponse.OPTIONAL,
     )
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True

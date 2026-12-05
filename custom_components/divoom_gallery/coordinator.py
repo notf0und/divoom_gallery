@@ -26,7 +26,7 @@ from .const import (
     SIGNAL_UPDATED,
 )
 from .divoom_api import DivoomClient
-from .hot_sync import HotSync, fetch_hot_files
+from .hot_sync import DEFAULT_BLOCK_DELAY_MS, HotSync, fetch_hot_files
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +45,8 @@ class DivoomGalleryCoordinator:
         self.last_run: datetime | None = None
         self.last_result: dict[str, Any] | None = None
         self.device_version: int | None = None
+        # Last sync that actually sent blocks (the retransmit history sensor)
+        self.last_transfer: dict[str, Any] | None = None
 
     def _opt(self, key: str, default: Any) -> Any:
         return self.entry.options.get(key, self.entry.data.get(key, default))
@@ -99,14 +101,27 @@ class DivoomGalleryCoordinator:
         self._api = client
         return True
 
-    async def async_sync_hot(self) -> dict[str, Any]:
-        """Update the device's Hot animations (shown in its clock loop when "Hot" is on)."""
+    async def async_sync_hot(self, block_delay_ms: int | None = None) -> dict[str, Any]:
+        """Update the device's Hot animations (shown in its clock loop when "Hot" is on).
+
+        block_delay_ms: gap between data blocks (default DEFAULT_BLOCK_DELAY_MS), for tests.
+        """
         if self._lock.locked():
             _LOGGER.warning("Divoom Gallery: a Hot sync is already running")
             return {"status": "busy"}
         async with self._lock:
-            result = await self._async_sync_hot()
+            delay = int(block_delay_ms or DEFAULT_BLOCK_DELAY_MS)
+            result = await self._async_sync_hot(delay)
             self.last_run = dt_util.now()
+            if result.get("blocks_sent"):
+                self.last_transfer = {
+                    "time": self.last_run.isoformat(),
+                    "retransmit_percent": result["retransmit_percent"],
+                    **{k: result[k] for k in (
+                        "block_delay_ms", "blocks_sent", "retransmits", "files_sent",
+                        "device_version_before", "device_version_after", "status",
+                    )},
+                }
             self.last_result = result
             if result.get("device_version_after") is not None:
                 self.device_version = result["device_version_after"]
@@ -115,7 +130,7 @@ class DivoomGalleryCoordinator:
             self._set_status(result["status"])
             return result
 
-    async def _async_sync_hot(self) -> dict[str, Any]:
+    async def _async_sync_hot(self, block_delay_ms: int) -> dict[str, Any]:
         self._set_status("syncing")
         if self._api is None and not await self._async_login():
             return {"status": "login_failed"}
@@ -142,7 +157,7 @@ class DivoomGalleryCoordinator:
                 "esphome", self.esphome_service, {"hex_data": packet.hex().upper()}, blocking=True
             )
 
-        self._hot = HotSync(files, _send)
+        self._hot = HotSync(files, _send, block_delay_ms)
         try:
             res = await self._hot.run()
         except Exception as exc:  # noqa: BLE001
@@ -164,4 +179,6 @@ class DivoomGalleryCoordinator:
             "files_sent": res.files_sent,
             "blocks_sent": res.blocks_sent,
             "retransmits": res.retransmits,
+            "retransmit_percent": round(100 * res.retransmits / res.blocks_sent, 1) if res.blocks_sent else None,
+            "block_delay_ms": block_delay_ms,
         }

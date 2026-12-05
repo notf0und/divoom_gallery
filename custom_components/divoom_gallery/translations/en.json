@@ -40,7 +40,13 @@
   "services": {
     "sync_hot": {
       "name": "Sync Hot animations",
-      "description": "Download today's Divoom Hot animations and update the device's Hot set (shown in its clock loop when Hot is enabled). Also runs daily at the configured time."
+      "description": "Download today's Divoom Hot animations and update the device's Hot set (shown in its clock loop when Hot is enabled). Also runs daily at the configured time.",
+      "fields": {
+        "block_delay_ms": {
+          "name": "Block delay",
+          "description": "Gap between data blocks sent to the device, in milliseconds (default 25). For testing: compare the retransmits it causes."
+        }
+      }
     }
   }
 }

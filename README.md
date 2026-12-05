@@ -49,9 +49,12 @@ The Ditoo speaks Bluetooth Classic, so Home Assistant reaches it through an ESPH
 ## Usage
 
 - Runs every day at the configured time (default 03:00).
-- `divoom_gallery.sync_hot` runs it now and returns the result.
+- `divoom_gallery.sync_hot` runs it now and returns the result. Optional `block_delay_ms` (default 25) sets the gap
+  between data blocks, to test which value causes the fewest retransmits.
 - `sensor.divoom_gallery_status`: last result (`up_to_date`, `no_reply`, `fetch_failed`, ...) with the details as
-  attributes. `sensor.divoom_hot_version`: Hot version the device holds.
+  attributes. `sensor.divoom_hot_version`: Hot version the device holds. `sensor.divoom_hot_retransmits`:
+  retransmitted blocks (%) of the last sync that sent data, with the block delay and counts as attributes; it only
+  changes when blocks are sent, so its history is a per-transfer record.
 - The first sync on a device that is far behind takes a few minutes (23 files, ~1.1 MB, ~4 min on a Ditoo).
 
 ## Protocol

@@ -46,7 +46,7 @@ CMD_HOT_PAUSE = 0x9F
 CMD_REQUEST_FILE = 0xF7
 
 BLOCK = 256
-BLOCK_DELAY = 0.025  # app: 20 ms; a little slack keeps retransmits low
+DEFAULT_BLOCK_DELAY_MS = 25  # gap between 0x9E blocks; the app uses 20 ms
 REPLY_TIMEOUT = 20.0  # silence from the device = finished (or gone)
 
 
@@ -115,9 +115,11 @@ class HotSync:
         self,
         files: dict[tuple[int, int], bytes],
         send: Callable[[bytes], Awaitable[None]],
+        block_delay_ms: int = DEFAULT_BLOCK_DELAY_MS,
     ) -> None:
         self._files = files
         self._send_raw = send
+        self._block_delay = block_delay_ms / 1000
         self._rx: asyncio.Queue[bytes] = asyncio.Queue()
         self._buf = bytearray()
         self._cur: tuple[int, int] | None = None
@@ -156,7 +158,7 @@ class HotSync:
         for index in range(start, count):
             await self._send(CMD_HOT_FILE_DATA, self._block(index))
             self.result.blocks_sent += 1
-            await asyncio.sleep(BLOCK_DELAY)
+            await asyncio.sleep(self._block_delay)
 
     def _stop_sender(self) -> None:
         if self._sender:
